@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+pydantic>=2,<3
+sqlalchemy>=2,<3
+psycopg2-binary
+python-dotenv
+email-validator

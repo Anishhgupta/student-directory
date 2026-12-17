@@ -1,0 +1,39 @@
+# Credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+**/.streamlit/secrets.toml
+
+# Python virtual environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Editors, operating systems and local artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.sql.dump
+*.dump
+*.backup
+
+# Earlier JSON-based FastAPI practice files (root only)
+/pydantic_test.py
+/test.py
+/student_ui.py
+/students.json
+
+# Do not ignore the current app, dependency files, Docker files,
+# README, or docs/ screenshots.
