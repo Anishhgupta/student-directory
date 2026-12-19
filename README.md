@@ -8,6 +8,23 @@ A full-stack student management application built with **FastAPI, PostgreSQL and
 ![Streamlit](https://img.shields.io/badge/Streamlit-Frontend-FF4B4B?logo=streamlit&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
+## Live demo
+
+[![Open Streamlit app](https://img.shields.io/badge/Live%20Demo-Open%20Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://student-directory-ngnhf6buzmoznidcxtvojp.streamlit.app/)
+[![FastAPI docs](https://img.shields.io/badge/API-Swagger%20UI-009688?logo=fastapi&logoColor=white)](https://student-api-k2iw.onrender.com/docs)
+
+| Service | Link |
+| --- | --- |
+| Streamlit frontend | [Open Student Directory](https://student-directory-ngnhf6buzmoznidcxtvojp.streamlit.app/) |
+| FastAPI backend | [Swagger UI](https://student-api-k2iw.onrender.com/docs) |
+| Student data endpoint | [GET /students](https://student-api-k2iw.onrender.com/students) |
+| API documentation | [ReDoc](https://student-api-k2iw.onrender.com/redoc) |
+| OpenAPI schema | [JSON schema](https://student-api-k2iw.onrender.com/openapi.json) |
+
+**Deployment status:** Frontend and backend deployed, managed PostgreSQL connected, and student creation tested through the live Streamlit app.
+
+> This is a public learning demo. Use fictional student records only. The API does not yet implement authentication. Free-tier cloud services may take time to wake up or expire.
+
 ## Overview
 
 Student Directory is a learning project demonstrating the separation of frontend, backend and database layers, from request validation and relational database operations to containerized development.
@@ -55,7 +72,7 @@ flowchart LR
 
 Streamlit sends HTTP requests to the FastAPI service. Pydantic validates incoming data, SQLAlchemy performs database operations, and PostgreSQL stores student records. The Docker volume retains data between ordinary container restarts and removals.
 
-### Planned cloud deployment
+### Live cloud deployment
 
 ```mermaid
 flowchart LR
@@ -64,7 +81,7 @@ flowchart LR
     API <-->|DATABASE_URL<br/>private connection| DB[("Render PostgreSQL")]
 ```
 
-Cloud deployment is planned; the screenshot shows the locally tested version. The frontend requires only the API URL, not direct database access.
+The frontend is hosted on Streamlit Community Cloud; the Dockerized backend and managed PostgreSQL database run on Render. The screenshot above shows the locally tested version. Streamlit only requires the public API URL; PostgreSQL credentials remain on the backend.
 
 ## Technology stack
 
@@ -77,6 +94,8 @@ Cloud deployment is planned; the screenshot shows the locally tested version. Th
 | Database | PostgreSQL |
 | Configuration | Environment variables, python-dotenv |
 | Containers | Docker, Docker Compose |
+| Cloud hosting | Render, Streamlit Community Cloud |
+| Version control | Git, GitHub |
 
 ## Repository structure
 
@@ -242,21 +261,36 @@ Grades are calculated from marks rather than entered manually.
 
 Avoid `docker compose down -v` unless you intentionally want to remove the database volume and its stored records.
 
-## Deployment plan
+## Cloud deployment
 
-1. Publish the project repository to GitHub.
-2. Create a managed PostgreSQL database on Render.
-3. Deploy the FastAPI Dockerfile as a Render Web Service; set `DATABASE_URL` and `PORT=8000` in Render's environment settings.
-4. Verify the deployed API through `/docs` and `/students`.
-5. Deploy `frontend/student_dashboard.py` on Streamlit Community Cloud and set the deployed API address in its Secrets settings:
+The deployed application uses three independent components:
+
+| Component | Hosting | Configuration |
+| --- | --- | --- |
+| Frontend | Streamlit Community Cloud | `API_BASE_URL` |
+| Backend | Render Web Service (Docker) | `DATABASE_URL`, `PORT=8000` |
+| Database | Render PostgreSQL | Managed database, private connection |
+
+To reproduce this deployment:
+
+1. Create a managed PostgreSQL database on Render.
+2. Deploy the repository as a Docker Web Service in the same Render region as the database.
+3. Set `DATABASE_URL` in the backend's environment settings using the internal database URL with the explicit driver prefix `postgresql+psycopg2://`. Set `PORT=8000` to match the Dockerfile.
+4. Verify the backend via [Swagger UI](https://student-api-k2iw.onrender.com/docs).
+5. Deploy `frontend/student_dashboard.py` on Streamlit Community Cloud using the frontend's `requirements.txt`.
+6. Add the backend's public address in Streamlit's Secrets settings:
 
    ```toml
-   API_BASE_URL = "https://your-api.onrender.com"
+   API_BASE_URL = "https://student-api-k2iw.onrender.com"
    ```
 
-   Replace the placeholder with the actual backend URL.
+Docker Compose remains the local development setup. Render manages the cloud database independently. The deployed frontend can be opened [here](https://student-directory-ngnhf6buzmoznidcxtvojp.streamlit.app/).
 
-Docker Compose is for local development; in the planned cloud setup, Render manages the database independently.
+### Verification
+
+- FastAPI container startup and live status confirmed.
+- Streamlit application deployed and student creation tested through the frontend.
+- Additional CRUD, filtering, sorting and pagination checks can be performed using the dashboard or Swagger UI.
 
 ## Security and limitations
 
@@ -265,12 +299,14 @@ Docker Compose is for local development; in the planned cloud setup, Render mana
 - Keep `.env`, database passwords, connection credentials and Streamlit secrets outside version control.
 - A new cloud database does not automatically contain the local Docker records.
 - The current schema is created by SQLAlchemy; future schema changes may require migrations.
+- Render free-tier services may have cold starts, and free PostgreSQL instances expire after 30 days; keep a backup of any demo records worth retaining.
 
 ## Future improvements
 
-- Authentication, authorization and protected write endpoints.
-- Alembic migrations and automated endpoint tests.
-- Expanded dashboard analytics and CI checks.
+- JWT authentication, password hashing and role-based authorization.
+- Modular FastAPI structure and Alembic database migrations.
+- Pytest integration tests, GitHub Actions CI/CD and Redis caching.
+- Expanded dashboard analytics.
 
 ## Author
 
